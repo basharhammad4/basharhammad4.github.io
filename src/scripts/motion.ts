@@ -8,30 +8,59 @@ const root = document.documentElement;
 const all = <T extends Element>(selector: string, scope: ParentNode = document) => [...scope.querySelectorAll<T>(selector)];
 const one = <T extends Element>(selector: string, scope: ParentNode = document) => scope.querySelector<T>(selector);
 
+const observers: IntersectionObserver[] = [];
+/** Runs `enter` once, the first time an element rises past `line` (a share of the viewport height). */
+const onFirstView = (elements: HTMLElement[], line: number, enter: (batch: HTMLElement[]) => void) => {
+  const observer = new IntersectionObserver((entries) => {
+    const batch = entries.filter((e) => e.isIntersecting).map((e) => e.target as HTMLElement);
+    batch.forEach((el) => observer.unobserve(el));
+    if (batch.length) enter(batch);
+  }, { rootMargin: `0px 0px ${-Math.round((1 - line) * 100)}% 0px` });
+  elements.forEach((el) => observer.observe(el));
+  observers.push(observer);
+};
+
+const whenIdle = (run: () => void) =>
+  ('requestIdleCallback' in window ? requestIdleCallback(run, { timeout: 600 }) : setTimeout(run, 100));
+
 /** Starts every animation. Returns a function that stops them and leaves the final state. */
 export function start(): () => void {
-  const lenis = new Lenis({ lerp: 0.12, anchors: true });
-  const raf = (time: number) => lenis.raf(time * 1000);
-  lenis.on('scroll', ScrollTrigger.update);
-  gsap.ticker.add(raf);
-  gsap.ticker.lagSmoothing(0);
-
-  const finishHero = hero();
-  headings();
-  reveals();
-  heatmap();
-
-  // Heights change when cards are filtered or fonts swap in.
+  let stopped = false;
+  let lenis: Lenis | undefined;
+  const raf = (time: number) => lenis?.raf(time * 1000);
   const refresh = () => ScrollTrigger.refresh();
-  document.addEventListener('filterchange', refresh);
-  document.fonts?.ready.then(refresh);
+
+  // Separate steps, so no single task holds up the main thread.
+  const finishHero = hero();
+  const steps = [
+    headings,
+    reveals,
+    () => {
+      lenis = new Lenis({ lerp: 0.12, anchors: true });
+      lenis.on('scroll', ScrollTrigger.update);
+      gsap.ticker.add(raf);
+      gsap.ticker.lagSmoothing(0);
+    },
+    () => {
+      heatmap();
+      document.addEventListener('filterchange', refresh);
+    },
+  ];
+  const next = () => {
+    if (stopped) return;
+    steps.shift()?.();
+    if (steps.length) whenIdle(next);
+  };
+  whenIdle(next);
 
   return () => {
+    stopped = true;
     finishHero();
+    observers.forEach((o) => o.disconnect());
     document.removeEventListener('filterchange', refresh);
     ScrollTrigger.getAll().forEach((t) => t.kill());
     gsap.ticker.remove(raf);
-    lenis.destroy();
+    lenis?.destroy();
     root.classList.remove('motion');
     const above = one<HTMLElement>('[data-above]');
     if (above) above.textContent = '0';
@@ -139,60 +168,44 @@ function hero(): () => void {
 /* ---------- Headings: one scramble, first view only ---------- */
 function headings() {
   const glyphs = 'abcdefghijklmnopqrstuvwxyz0123456789/_-';
-  all<HTMLElement>('[data-scramble]').forEach((heading) => {
+  onFirstView(all<HTMLElement>('[data-scramble]'), 0.92, (batch) => batch.forEach((heading) => {
     const holder = one<HTMLElement>('[data-scramble-text]', heading)!;
     const original = holder.textContent ?? '';
-    ScrollTrigger.create({
-      trigger: heading,
-      start: 'top 88%',
-      once: true,
-      onEnter: () => {
-        // Give each word a fixed width so the changing letters never reflow the line.
-        const words = original.split(' ');
-        holder.innerHTML = words.map(() => '<span class="scramble-word"></span>').join(' ');
-        const spans = all<HTMLElement>('.scramble-word', holder);
-        spans.forEach((s, i) => { s.textContent = words[i]; });
-        const widths = spans.map((s) => s.getBoundingClientRect().width);
-        spans.forEach((s, i) => { s.style.width = `${widths[i]}px`; });
+    // Give each word a fixed width so the changing letters never reflow the line.
+    const words = original.split(' ');
+    holder.innerHTML = words.map(() => '<span class="scramble-word"></span>').join(' ');
+    const spans = all<HTMLElement>('.scramble-word', holder);
+    spans.forEach((s, i) => { s.textContent = words[i]; });
+    const widths = spans.map((s) => s.getBoundingClientRect().width);
+    spans.forEach((s, i) => { s.style.width = `${widths[i]}px`; });
 
-        const total = original.length;
-        const state = { n: 0 };
-        gsap.to(state, {
-          n: total, duration: 0.65, ease: 'power1.out',
-          onUpdate: () => {
-            let offset = 0;
-            spans.forEach((s, i) => {
-              const word = words[i];
-              const settled = Math.max(0, Math.min(word.length, Math.round(state.n) - offset));
-              s.textContent = word.slice(0, settled) + word.slice(settled).replace(/[\w]/g, () => glyphs[Math.floor(Math.random() * glyphs.length)]);
-              offset += word.length + 1;
-            });
-          },
-          onComplete: () => { holder.textContent = original; },
+    const total = original.length;
+    const state = { n: 0 };
+    gsap.to(state, {
+      n: total, duration: 0.65, ease: 'power1.out',
+      onUpdate: () => {
+        let offset = 0;
+        spans.forEach((s, i) => {
+          const word = words[i];
+          const settled = Math.max(0, Math.min(word.length, Math.round(state.n) - offset));
+          s.textContent = word.slice(0, settled) + word.slice(settled).replace(/[\w]/g, () => glyphs[Math.floor(Math.random() * glyphs.length)]);
+          offset += word.length + 1;
         });
       },
+      onComplete: () => { holder.textContent = original; },
     });
-  });
+  }));
 }
 
 /* ---------- Enter reveals, drawings and status chips ---------- */
 function reveals() {
-  ScrollTrigger.batch('[data-reveal]', {
-    start: 'top 90%',
-    once: true,
-    onEnter: (batch) => (batch as HTMLElement[]).forEach((el, i) => {
-      el.style.setProperty('--d', `${Math.min(i, 4) * 60}ms`);
-      el.classList.add('is-in');
-    }),
-  });
-
-  const addClassOnEnter = (selector: string, className: string, startAt: string) =>
-    all(selector).forEach((el) => ScrollTrigger.create({
-      trigger: el, start: startAt, once: true, onEnter: () => el.classList.add(className),
-    }));
-  addClassOnEnter('[data-timeline]', 'is-drawn', 'top 75%');
-  addClassOnEnter('[data-constellation]', 'is-drawn', 'top 75%');
-  addClassOnEnter('[data-chip]', 'is-flipped', 'top 72%');
+  onFirstView(all<HTMLElement>('[data-reveal]'), 0.92, (batch) => batch.forEach((el, i) => {
+    el.style.setProperty('--d', `${Math.min(i, 4) * 60}ms`);
+    el.classList.add('is-in');
+  }));
+  const addClass = (name: string) => (batch: HTMLElement[]) => batch.forEach((el) => el.classList.add(name));
+  onFirstView(all<HTMLElement>('[data-timeline], [data-constellation]'), 0.75, addClass('is-drawn'));
+  onFirstView(all<HTMLElement>('[data-chip]'), 0.72, addClass('is-flipped'));
 
   // Cards brought back by a filter are never left hidden or unflipped.
   document.addEventListener('filterchange', () => {

@@ -120,7 +120,8 @@ const { terminal } = hero;
   .mark.assessed { background: var(--ok); }
   .mark.working { border: 1.5px solid var(--muted); }
 
-  .terminal { padding: 1.25rem; font-size: 0.875rem; line-height: 1.7; display: none; }
+  /* The card sets the frame's height, so typing never re-lays out the page. */
+  .terminal { contain: size layout; padding: 1.25rem; font-size: 0.875rem; line-height: 1.7; display: none; }
   .t-block + .t-block { margin-top: 0.75rem; }
   .t-out { color: var(--muted); display: flex; flex-wrap: wrap; gap: 0 1.5rem; }
   .cursor { display: none; width: 0.55em; height: 1.1em; margin-left: 2px; vertical-align: -0.18em; background: var(--fg); animation: blink 1.1s steps(1) infinite; }
