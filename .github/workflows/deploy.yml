@@ -36,7 +36,7 @@ jobs:
           for preset in mobile desktop; do
             flag=""; [ "$preset" = desktop ] && flag="--preset=desktop"
             npx --yes lighthouse@13 http://localhost:4173 $flag --quiet --chrome-flags="--headless=new --no-sandbox" --output=json --output-path="$preset.json"
-            jq -r --arg p "$preset" '"::notice title=Lighthouse \($p)::" + ([.categories[] | "\(.title) \(.score * 100 | round)"] | join(", ")) + ", LCP " + .audits["largest-contentful-paint"].displayValue + ", CLS " + .audits["cumulative-layout-shift"].displayValue' "$preset.json"
+            jq -r --arg p "$preset" '"::notice title=Lighthouse \($p)::" + ([.categories[] | "\(.title) \(.score * 100 | round)"] | join(", ")) + ", LCP " + .audits["largest-contentful-paint"].displayValue + ", TBT " + .audits["total-blocking-time"].displayValue + ", Speed Index " + .audits["speed-index"].displayValue + ", CLS " + .audits["cumulative-layout-shift"].displayValue' "$preset.json"
           done
 
   deploy:

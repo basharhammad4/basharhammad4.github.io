@@ -17,8 +17,8 @@ const above = scale.flatMap((l) => scale.map((i) => l * i)).filter((s) => s >= s
     <div class="stage">
       <div class="shell stage-grid">
         <ol class="services">
-          {services.items.map((s) => (
-            <li class="service" data-service>
+          {services.items.map((s, i) => (
+            <li class:list={['service', i === 0 && 'is-active']} data-service>
               <h3 class="service-name">{s.name}</h3>
               <div class="service-body">
                 <div class="overflow-hidden">

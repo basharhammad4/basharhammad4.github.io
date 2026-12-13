@@ -1,8 +1,4 @@
 import gsap from 'gsap';
-import { ScrollTrigger } from 'gsap/ScrollTrigger';
-import Lenis from 'lenis';
-
-gsap.registerPlugin(ScrollTrigger);
 
 const root = document.documentElement;
 const all = <T extends Element>(selector: string, scope: ParentNode = document) => [...scope.querySelectorAll<T>(selector)];
@@ -26,52 +22,38 @@ const whenIdle = (run: () => void) =>
 /** Starts every animation. Returns a function that stops them and leaves the final state. */
 export function start(): () => void {
   let stopped = false;
-  let lenis: Lenis | undefined;
-  const raf = (time: number) => lenis?.raf(time * 1000);
-  const refresh = () => ScrollTrigger.refresh();
+  let stopScroll: (() => void) | undefined;
 
-  // Separate steps, so no single task holds up the main thread.
-  const finishHero = hero();
-  const steps = [
-    headings,
-    reveals,
-    () => {
-      lenis = new Lenis({ lerp: 0.12, anchors: true });
-      lenis.on('scroll', ScrollTrigger.update);
-      gsap.ticker.add(raf);
-      gsap.ticker.lagSmoothing(0);
-    },
-    () => {
-      heatmap();
-      document.addEventListener('filterchange', refresh);
-    },
-  ];
-  const next = () => {
-    if (stopped) return;
-    steps.shift()?.();
-    if (steps.length) whenIdle(next);
+  // Smooth scroll and the heatmap are a separate file. Nothing needs them until
+  // the visitor scrolls, so they wait for that or for the hero to finish.
+  const intents = ['wheel', 'touchstart', 'keydown', 'scroll', 'pointerdown'];
+  let requested = false;
+  const loadScroll = () => {
+    if (requested) return;
+    requested = true;
+    intents.forEach((name) => removeEventListener(name, loadScroll));
+    import('./scroll').then(({ startScroll }) => { if (!stopped) stopScroll = startScroll(); });
   };
-  whenIdle(next);
+  intents.forEach((name) => addEventListener(name, loadScroll, { passive: true }));
+
+  const finishHero = hero(() => whenIdle(loadScroll));
+  whenIdle(() => { if (!stopped) headings(); });
+  whenIdle(() => { if (!stopped) reveals(); });
 
   return () => {
     stopped = true;
     finishHero();
     observers.forEach((o) => o.disconnect());
-    document.removeEventListener('filterchange', refresh);
-    ScrollTrigger.getAll().forEach((t) => t.kill());
-    gsap.ticker.remove(raf);
-    lenis?.destroy();
+    stopScroll?.();
     root.classList.remove('motion');
-    const above = one<HTMLElement>('[data-above]');
-    if (above) above.textContent = '0';
   };
 }
 
 /* ---------- Hero: terminal, then its own output becomes the dashboard ---------- */
-function hero(): () => void {
+function hero(onFinish: () => void): () => void {
   const frame = one<HTMLElement>('[data-hero-frame]');
   const button = one<HTMLButtonElement>('[data-hero-skip]');
-  if (!frame || !button) return () => {};
+  if (!frame || !button) { onFinish(); return () => {}; }
 
   const lines = all<HTMLElement>('[data-line]', frame);
   const commands = lines.map((l) => one<HTMLElement>('[data-command]', l)!);
@@ -90,6 +72,7 @@ function hero(): () => void {
     commands.forEach((c, i) => { c.textContent = text[i]; });
     button.textContent = 'Replay';
     button.setAttribute('aria-label', 'Replay animation');
+    onFinish();
   };
 
   const morph = () => {
@@ -213,34 +196,5 @@ function reveals() {
       card.classList.add('is-in');
       one('[data-chip]', card)?.classList.add('is-flipped');
     });
-  });
-}
-
-/* ---------- Risk matrix: scroll treats the highest scores first ---------- */
-function heatmap() {
-  const track = one<HTMLElement>('[data-heat-track]');
-  const counter = one<HTMLElement>('[data-above]');
-  if (!track || !counter) return;
-
-  const services = all<HTMLElement>('[data-service]', track);
-  const cells = all<HTMLElement>('[data-cell]', track)
-    .filter((c) => c.dataset.band !== 'low')
-    .sort((a, b) => Number(b.dataset.score) - Number(a.dataset.score));
-
-  const render = (progress: number) => {
-    const treated = Math.round(gsap.utils.clamp(0, 1, (progress - 0.06) / 0.8) * cells.length);
-    cells.forEach((c, i) => c.classList.toggle('is-treated', i < treated));
-    counter.textContent = String(cells.length - treated);
-    const active = Math.min(services.length - 1, Math.floor(progress * services.length));
-    services.forEach((s, i) => s.classList.toggle('is-active', i === active));
-  };
-  render(0);
-
-  ScrollTrigger.create({
-    trigger: track,
-    start: () => (track.offsetHeight > window.innerHeight * 2 ? 'top 64px' : 'top 60%'),
-    end: () => (track.offsetHeight > window.innerHeight * 2 ? 'bottom bottom' : 'bottom 80%'),
-    onUpdate: (self) => render(self.progress),
-    onRefresh: (self) => render(self.progress),
   });
 }
