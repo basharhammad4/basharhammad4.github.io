@@ -1,0 +1,88 @@
+---
+import Heading from './Heading.astro';
+import { profile, isTodo, visible } from '../lib/content';
+const { caseStudies, frameworks } = profile;
+const filters = [{ id: 'all', label: 'All' }, ...frameworks.nodes.map(({ id, label }) => ({ id, label }))];
+const slug = (s: string) => s.toLowerCase().replace(/\s+/g, '-');
+---
+<section id="cases" class="section" aria-labelledby="cases-title">
+  <div class="shell">
+    <div class="flex flex-wrap items-end justify-between gap-x-12 gap-y-6">
+      <div>
+        <Heading id="cases-title" text={caseStudies.heading} />
+        <p class="lede mt-4" data-reveal>{caseStudies.intro}</p>
+      </div>
+      <div class="filters" role="group" aria-label="Filter case studies by framework">
+        {filters.map((f) => <button type="button" class="filter" data-filter={f.id} aria-pressed={f.id === 'all' ? 'true' : 'false'}>{f.label}</button>)}
+      </div>
+    </div>
+    <p class="sr-only" role="status" data-filter-status></p>
+
+    <ul class="register">
+      {caseStudies.items.map((c) => {
+        const fields = [['Objective', c.objective], ['Approach', c.approach], ['Outcome', c.outcome], ['Result', c.result]].filter(([, v]) => visible(v));
+        return (
+          <li class="panel case" data-case data-frameworks={c.frameworks.join(' ')} data-reveal>
+            <div class="flex items-center justify-between gap-4">
+              <span class="font-mono text-[0.8125rem] text-muted">{c.id}</span>
+              <span class:list={['chip', slug(c.status)]} data-chip>
+                <span class="face front" aria-hidden="true">{c.from}</span>
+                <span class="face back"><span class="sr-only">Status: </span>{c.status}</span>
+              </span>
+            </div>
+            <div class="case-main">
+              <div>
+                <h3 class="case-title">{c.title}</h3>
+                <p class="mt-2 text-[0.9375rem] text-muted">{c.context}</p>
+              </div>
+              <dl class="fields">
+                {fields.map(([k, v]) => (
+                  <div class="field-row">
+                    <dt class="text-muted">{k}</dt>
+                    <dd class:list={[isTodo(v) && 'todo']}>{v}</dd>
+                  </div>
+                ))}
+              </dl>
+            </div>
+            <ul class="mt-auto flex flex-wrap gap-2 pt-1" aria-label="Frameworks and methods">
+              {c.tags.map((t) => <li class="tag text-muted">{t}</li>)}
+            </ul>
+          </li>
+        );
+      })}
+    </ul>
+  </div>
+</section>
+
+<style>
+  .filters { display: flex; flex-wrap: wrap; gap: 0.375rem; }
+  .filter { min-height: 44px; padding-inline: 0.875rem; border-radius: 8px; border: 1px solid transparent; color: var(--muted); font-size: 0.9375rem; transition: color 0.2s, border-color 0.2s; }
+  .filter:hover { color: var(--fg); }
+  .filter[aria-pressed='true'] { color: var(--fg); border-color: var(--line-strong); background: var(--surface); }
+
+  .register { display: grid; gap: 1rem; margin-top: clamp(2.5rem, 5vw, 3.5rem); }
+  .case { display: flex; flex-direction: column; gap: 1.25rem; padding: clamp(1.25rem, 2.4vw, 1.75rem); }
+  .case[hidden] { display: none; }
+  .case-main { display: grid; gap: 1.5rem; }
+  .case-title { font-size: 1.375rem; line-height: 1.2; font-weight: 500; letter-spacing: -0.025em; }
+  .fields { border-top: 1px solid var(--line); font-size: 0.9375rem; line-height: 1.5; }
+  .field-row { display: grid; grid-template-columns: 5.5rem 1fr; gap: 1rem; padding-block: 0.75rem; border-bottom: 1px solid var(--line); }
+
+  @media (min-width: 900px) {
+    .register { grid-template-columns: 1fr 1fr; }
+    .case:first-child { grid-column: 1 / -1; }
+    .case:first-child .case-main { grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); gap: 3rem; }
+    .case:first-child .case-title { font-size: 2rem; letter-spacing: -0.035em; }
+  }
+
+  .chip { display: inline-grid; perspective: 400px; font-size: 0.8125rem; font-weight: 500; }
+  .face {
+    grid-area: 1 / 1; display: grid; place-items: center; padding: 0.25rem 0.625rem; border-radius: 6px;
+    border: 1px solid var(--line-strong); background: var(--surface); backface-visibility: hidden; white-space: nowrap;
+    transition: transform 0.6s var(--ease-out);
+  }
+  .front { transform: rotateX(180deg); color: var(--muted); border-style: dashed; }
+  .implemented .back, .delivered .back { color: var(--ok); border-color: var(--ok); }
+  :global(.motion) .chip:not(.is-flipped) .front { transform: rotateX(0); }
+  :global(.motion) .chip:not(.is-flipped) .back { transform: rotateX(-180deg); }
+</style>

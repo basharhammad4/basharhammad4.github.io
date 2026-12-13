@@ -1,0 +1,172 @@
+@import 'tailwindcss';
+
+/* Latin subsets only: the site ships two font files. */
+@font-face {
+  font-family: 'Geist';
+  src: url('@fontsource-variable/geist/files/geist-latin-wght-normal.woff2') format('woff2');
+  font-weight: 100 900;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'Geist Mono';
+  src: url('@fontsource-variable/geist-mono/files/geist-mono-latin-wght-normal.woff2') format('woff2');
+  font-weight: 100 900;
+  font-display: swap;
+}
+
+/* ---------- Tokens ---------- */
+:root {
+  color-scheme: dark;
+  --bg: #0a0a0a;
+  --surface: #111111;
+  --raised: #181818;
+  --line: #1f1f1f;
+  --line-strong: #383838;
+  --fg: #ededed;
+  --muted: #a3a3a3;
+  --ok: #34d399;
+  --dot: rgb(255 255 255 / 0.055);
+  --link-line: rgb(255 255 255 / 0.13);
+}
+:root[data-theme='light'] {
+  color-scheme: light;
+  --bg: #fafafa;
+  --surface: #ffffff;
+  --raised: #f1f1f1;
+  --line: #e4e4e4;
+  --line-strong: #bdbdbd;
+  --fg: #0a0a0a;
+  --muted: #575757;
+  --ok: #047857;
+  --dot: rgb(0 0 0 / 0.07);
+  --link-line: rgb(0 0 0 / 0.14);
+}
+
+@theme inline {
+  --font-sans: 'Geist', ui-sans-serif, system-ui, sans-serif;
+  --font-mono: 'Geist Mono', ui-monospace, 'SF Mono', Consolas, monospace;
+  --color-bg: var(--bg);
+  --color-surface: var(--surface);
+  --color-raised: var(--raised);
+  --color-line: var(--line);
+  --color-line-strong: var(--line-strong);
+  --color-fg: var(--fg);
+  --color-muted: var(--muted);
+  --color-ok: var(--ok);
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* ---------- Base ---------- */
+@layer base {
+  html {
+    scroll-padding-top: 4rem;
+    -webkit-text-size-adjust: 100%;
+  }
+  body {
+    background-color: var(--bg);
+    background-image: radial-gradient(var(--dot) 1px, transparent 1px);
+    background-size: 24px 24px;
+    color: var(--fg);
+    font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+    overflow-x: clip;
+  }
+  h1, h2, h3 { text-wrap: balance; }
+  p { text-wrap: pretty; }
+  button { cursor: pointer; }
+  :focus-visible {
+    outline: 2px solid var(--fg);
+    outline-offset: 3px;
+    border-radius: 4px;
+  }
+  ::selection { background: var(--fg); color: var(--bg); }
+}
+
+@layer components {
+  .shell {
+    width: 100%;
+    max-width: 76rem;
+    margin-inline: auto;
+    padding-inline: clamp(1.25rem, 4vw, 2.5rem);
+  }
+  .section { padding-block: clamp(5rem, 11vw, 9rem); }
+  .h2 {
+    font-size: clamp(2rem, 1.35rem + 2.6vw, 3.5rem);
+    line-height: 1.04;
+    letter-spacing: -0.04em;
+    font-weight: 550;
+  }
+  .lede {
+    color: var(--muted);
+    font-size: 1.0625rem;
+    line-height: 1.6;
+    max-width: 34rem;
+  }
+  .panel {
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: 12px;
+  }
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 44px;
+    padding-inline: 1.125rem;
+    border-radius: 8px;
+    border: 1px solid var(--line-strong);
+    font-size: 0.9375rem;
+    font-weight: 500;
+    transition: background-color 0.2s, color 0.2s, border-color 0.2s;
+  }
+  .btn:hover { border-color: var(--fg); }
+  .btn-solid { background: var(--fg); color: var(--bg); border-color: var(--fg); }
+  .btn-solid:hover { background: transparent; color: var(--fg); }
+  .tag {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    border: 1px solid var(--line-strong);
+    border-radius: 6px;
+    padding: 0.25rem 0.5625rem;
+    font-size: 0.8125rem;
+    line-height: 1.25rem;
+    white-space: nowrap;
+  }
+  .todo {
+    color: #d97706;
+    font-family: var(--font-mono);
+    font-size: 0.8125rem;
+  }
+}
+
+/* ---------- Heading scramble: every word keeps its measured width ---------- */
+.scramble-word { display: inline-block; white-space: nowrap; }
+
+/* ---------- Motion start states ----------
+   `.motion` is added before first paint, only when the visitor has not asked
+   for reduced motion. Without it, everything below is in its final state. */
+.motion [data-reveal]:not(.is-in) { opacity: 0; transform: translateY(16px); }
+.motion [data-reveal].is-in {
+  opacity: 1;
+  transform: none;
+  transition: opacity 0.6s var(--ease-out), transform 0.6s var(--ease-out);
+  transition-delay: var(--d, 0ms);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation: none !important;
+    transition: none !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* Lenis */
+html.lenis, html.lenis body { height: auto; }
+.lenis.lenis-smooth { scroll-behavior: auto !important; }
+.lenis.lenis-stopped { overflow: clip; }
+
+@media print {
+  .motion [data-reveal] { opacity: 1 !important; transform: none !important; }
+}

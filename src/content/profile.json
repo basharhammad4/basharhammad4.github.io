@@ -1,0 +1,309 @@
+{
+  "person": {
+    "name": "Bashar Hammad",
+    "title": "GRC Consultant",
+    "focus": "Cybersecurity risk assessment and compliance for banking and financial services",
+    "location": "Amman, Jordan",
+    "availability": "Open to relocation (GCC) and remote. Notice period: 1 month.",
+    "languages": [
+      { "name": "Arabic", "level": "Native" },
+      { "name": "English", "level": "Professional working proficiency" }
+    ]
+  },
+  "seo": {
+    "title": "Bashar Hammad, GRC Consultant",
+    "description": "GRC consultant in Amman. 14 cybersecurity engagements for 9 banks, payment providers and financial institutions in 7 countries, against CIS v8, NIST CSF 2.0, ISO/IEC 27001 and CBJ.",
+    "url": "https://basharhammad4.github.io"
+  },
+  "hero": {
+    "headline": "From the terminal to the boardroom",
+    "intro": "I assess cybersecurity risk for banks and payment providers. I learned to test systems before I learned to audit them, and I am now taking both into AI security.",
+    "terminal": {
+      "windowTitle": "bashar@lab: ~",
+      "lines": [
+        { "command": "whoami", "output": ["Bashar Hammad"], "morph": "name" },
+        { "command": "nmap -sV -oA recon lab.local", "output": ["recon saved"], "morph": null },
+        { "command": "./map-controls findings.csv", "output": ["CIS v8", "NIST CSF 2.0", "ISO/IEC 27001", "CBJ"], "morph": "chip" },
+        { "command": "./summarise --year 2026", "output": ["14 engagements", "9 institutions", "7 countries"], "morph": "metric" },
+        { "command": "./brief --audience board", "output": [], "morph": null }
+      ]
+    },
+    "dashboardTitle": "Executive summary, 2026",
+    "metrics": [
+      { "value": 14, "label": "engagements delivered", "note": "12 of them as lead" },
+      { "value": 9, "label": "client institutions", "note": "banks, payment providers, financial institutions" },
+      { "value": 7, "label": "countries", "note": "Jordan, Iraq, Qatar, Palestine, Cyprus, Egypt, Lebanon" }
+    ],
+    "coverage": [
+      { "label": "CIS v8", "level": "assessed" },
+      { "label": "NIST CSF 2.0", "level": "assessed" },
+      { "label": "ISO/IEC 27001", "level": "assessed" },
+      { "label": "CBJ", "level": "assessed" },
+      { "label": "CBI", "level": "assessed" },
+      { "label": "GDPR (DPIA)", "level": "assessed" },
+      { "label": "PCI DSS v4.0", "level": "working" },
+      { "label": "SAMA CSF", "level": "working" }
+    ]
+  },
+  "about": {
+    "heading": "I started on the attacking side",
+    "paragraphs": [
+      "I studied cybersecurity at PSUT and finished with a project on adversarial attacks: simulating them against image models for autonomous vehicles, then building a system to detect them.",
+      "I joined ScanWave as a penetration testing intern, testing web, mobile and API security and writing up what I found. In January 2026 I moved into GRC, where a finding has to survive a conversation with the people who own the risk.",
+      "AI security is where the two meet. Models need to be tested by someone who knows how they break, and governed by someone who knows how controls are evidenced."
+    ],
+    "timeline": [
+      { "period": "2021 to 2025", "title": "B.Sc. in Cybersecurity", "place": "Princess Sumaya University for Technology", "status": "done" },
+      { "period": "Oct to Dec 2025", "title": "Penetration Testing Intern", "place": "ScanWave, Amman", "status": "done" },
+      { "period": "Jan 2026 to present", "title": "GRC Consultant", "place": "ScanWave, Amman", "status": "current" },
+      { "period": "Next", "title": "AI security", "place": "Testing and governing machine learning systems", "status": "next" }
+    ]
+  },
+  "services": {
+    "heading": "Bringing risk back under appetite",
+    "intro": "A 5×5 matrix like the one I rebuilt for a client to match its own risk acceptance criteria. The scores here are illustrative.",
+    "appetite": 8,
+    "items": [
+      {
+        "name": "Assessment",
+        "description": "Cybersecurity risk assessments, business impact analysis and data protection impact assessments, each rating backed by evidence I have reviewed.",
+        "proof": "4 risk assessments led on CIS Controls v8"
+      },
+      {
+        "name": "Gap Analysis",
+        "description": "Current state against required state, for international standards and central-bank frameworks alike.",
+        "proof": "NIST CSF 2.0, ISO/IEC 27001, CBJ and CBI"
+      },
+      {
+        "name": "Policy & Governance",
+        "description": "Policy sets reviewed against the framework they answer to, risk criteria that match the business, and awareness sessions for the people who follow them.",
+        "proof": "Awareness sessions for 4 financial institutions"
+      },
+      {
+        "name": "Remediation Roadmaps",
+        "description": "Findings put in order and tied to the control that closes them, so owners know what to fix first.",
+        "proof": "TODO: one example of a roadmap you delivered"
+      }
+    ]
+  },
+  "frameworks": {
+    "heading": "One control, several frameworks",
+    "intro": "Evidence collected once can answer more than one framework. Choose a framework to see its references for eight common themes and filter the case studies below.",
+    "nodes": [
+      {
+        "id": "nist",
+        "label": "NIST CSF 2.0",
+        "summary": "Used to lead gap assessments for financial institutions in Iraq.",
+        "pos": [12, 20],
+        "mobilePos": [20, 6]
+      },
+      {
+        "id": "iso",
+        "label": "ISO/IEC 27001",
+        "summary": "The 2022 edition, with ISO/IEC 27002 control guidance, for a gap assessment at a Jordanian bank.",
+        "pos": [88, 24],
+        "mobilePos": [80, 6]
+      },
+      {
+        "id": "cis",
+        "label": "CIS v8",
+        "summary": "The base for four risk assessments, with scopes from 10 controls to all 18.",
+        "pos": [10, 80],
+        "mobilePos": [20, 94]
+      },
+      {
+        "id": "cbj",
+        "label": "CBJ",
+        "summary": "The Central Bank of Jordan Cybersecurity Framework, for a gap assessment and a policy review at Jordanian banks.",
+        "pos": [90, 78],
+        "mobilePos": [80, 94]
+      }
+    ],
+    "themes": [
+      { "label": "Asset inventory", "pos": [35, 9], "mobilePos": [25, 24], "refs": { "nist": "ID.AM", "iso": "A.5.9", "cis": "Control 1", "cbj": "TODO: CBJ clause" } },
+      { "label": "Access control", "pos": [73, 12], "mobilePos": [75, 24], "refs": { "nist": "PR.AA", "iso": "A.5.15", "cis": "Control 6", "cbj": "TODO: CBJ clause" } },
+      { "label": "Awareness training", "pos": [39, 30], "mobilePos": [25, 41], "refs": { "nist": "PR.AT", "iso": "A.6.3", "cis": "Control 14", "cbj": "TODO: CBJ clause" } },
+      { "label": "Logging", "pos": [56, 22], "mobilePos": [75, 41], "refs": { "nist": "PR.PS-04", "iso": "A.8.15", "cis": "Control 8", "cbj": "TODO: CBJ clause" } },
+      { "label": "Vulnerability management", "pos": [37, 66], "mobilePos": [28, 58], "refs": { "nist": "ID.RA-01", "iso": "A.8.8", "cis": "Control 7", "cbj": "TODO: CBJ clause" } },
+      { "label": "Supplier risk", "pos": [65, 65], "mobilePos": [75, 58], "refs": { "nist": "GV.SC", "iso": "A.5.19", "cis": "Control 15", "cbj": "TODO: CBJ clause" } },
+      { "label": "Incident response", "pos": [30, 93], "mobilePos": [25, 75], "refs": { "nist": "RS.MA", "iso": "A.5.26", "cis": "Control 17", "cbj": "TODO: CBJ clause" } },
+      { "label": "Backup and recovery", "pos": [71, 92], "mobilePos": [75, 75], "refs": { "nist": "RC.RP", "iso": "A.8.13", "cis": "Control 11", "cbj": "TODO: CBJ clause" } }
+    ]
+  },
+  "caseStudies": {
+    "heading": "Engagement register",
+    "intro": "Client names stay with the client.",
+    "items": [
+      {
+        "id": "ENG-01",
+        "title": "Risk assessments on CIS Controls v8",
+        "context": "Banks and payment providers in Iraq, Qatar and Cyprus",
+        "objective": "Assess cybersecurity risk against CIS Controls v8.",
+        "approach": "Reviewed client evidence, with scopes ranging from 10 controls to all 18.",
+        "outcome": "Led four risk assessments across three countries.",
+        "result": "TODO: a number, such as findings raised or high risks identified",
+        "frameworks": ["cis"],
+        "tags": ["CIS v8"],
+        "from": "Open",
+        "status": "Delivered"
+      },
+      {
+        "id": "ENG-02",
+        "title": "Risk matrix redesign",
+        "context": "Client organisation",
+        "objective": "Bring the risk matrix into line with the client's risk acceptance criteria.",
+        "approach": "Rebuilt it as a 5×5 likelihood and impact model.",
+        "outcome": "A rating model that matches what the client has agreed to accept.",
+        "result": "TODO: what the old matrix looked like, or what changed as a result",
+        "frameworks": [],
+        "tags": ["Risk methodology"],
+        "from": "Gap",
+        "status": "Implemented"
+      },
+      {
+        "id": "ENG-03",
+        "title": "Business impact analysis",
+        "context": "Bank in Qatar, full scope",
+        "objective": "Establish business impact across the whole bank.",
+        "approach": "Linked each asset to its related CIS Controls.",
+        "outcome": "Risk findings report and BIA register delivered.",
+        "result": "TODO: number of assets or processes covered",
+        "frameworks": ["cis"],
+        "tags": ["BIA", "CIS v8"],
+        "from": "Open",
+        "status": "Delivered"
+      },
+      {
+        "id": "ENG-04",
+        "title": "Gap assessments on NIST CSF 2.0 and CBI",
+        "context": "Two financial institutions in Iraq",
+        "objective": "Measure current controls against NIST CSF 2.0 and the Central Bank of Iraq framework.",
+        "approach": "TODO: how you ran them, such as interviews, evidence review or scoring",
+        "outcome": "Led both gap assessments.",
+        "result": "TODO: number of gaps found or maturity before and after",
+        "frameworks": ["nist"],
+        "tags": ["NIST CSF 2.0", "CBI"],
+        "from": "Open",
+        "status": "Delivered"
+      },
+      {
+        "id": "ENG-05",
+        "title": "Gap assessment on the CBJ framework",
+        "context": "Bank in Jordan",
+        "objective": "Measure the bank against the Central Bank of Jordan Cybersecurity Framework.",
+        "approach": "TODO: your part in the joint delivery",
+        "outcome": "Assessment delivered jointly.",
+        "result": "TODO: number of gaps found",
+        "frameworks": ["cbj"],
+        "tags": ["CBJ"],
+        "from": "Open",
+        "status": "Delivered"
+      },
+      {
+        "id": "ENG-06",
+        "title": "PCI DSS evidence review and reuse",
+        "context": "Payment providers in Iraq, Egypt and Lebanon",
+        "objective": "Review PCI DSS v4.0 evidence and avoid asking clients for it twice.",
+        "approach": "Reused evidence from earlier assessments in new risk and gap assessments.",
+        "outcome": "Fewer client meetings and less assessment effort.",
+        "result": "TODO: hours or meetings saved",
+        "frameworks": [],
+        "tags": ["PCI DSS v4.0"],
+        "from": "Open",
+        "status": "Delivered"
+      },
+      {
+        "id": "ENG-07",
+        "title": "Gap assessment on ISO/IEC 27001",
+        "context": "Bank in Jordan",
+        "objective": "Measure the bank against ISO/IEC 27001:2022.",
+        "approach": "Using ISO/IEC 27002 for control guidance.",
+        "outcome": "Assessment under way.",
+        "result": "TODO: add when complete",
+        "frameworks": ["iso"],
+        "tags": ["ISO/IEC 27001"],
+        "from": "Open",
+        "status": "In progress"
+      },
+      {
+        "id": "ENG-08",
+        "title": "Policy set review",
+        "context": "Bank in Jordan",
+        "objective": "Check the bank's policies against the CBJ framework.",
+        "approach": "Reviewing the full set on ScanWave's GRC platform.",
+        "outcome": "Identifying gaps and missing policies.",
+        "result": "TODO: number of policies reviewed",
+        "frameworks": ["cbj"],
+        "tags": ["CBJ", "Policy"],
+        "from": "Open",
+        "status": "In progress"
+      },
+      {
+        "id": "ENG-09",
+        "title": "Data protection impact assessment",
+        "context": "Bank in Palestine",
+        "objective": "Assess data protection impact in line with GDPR.",
+        "approach": "TODO: processing activities in scope",
+        "outcome": "Leading the assessment, under way.",
+        "result": "TODO: add when complete",
+        "frameworks": [],
+        "tags": ["GDPR", "DPIA"],
+        "from": "Open",
+        "status": "In progress"
+      }
+    ]
+  },
+  "projects": {
+    "heading": "Projects and tools",
+    "featured": {
+      "name": "QuantumShield",
+      "kind": "Graduation project, PSUT",
+      "description": "Detects adversarial attacks on autonomous-vehicle image data, static and adaptive, by combining quantum machine learning with a CNN-based model.",
+      "points": [
+        "Simulated FGSM, PGD and other attacks to test detection",
+        "Deployed as a real-time platform with a full-stack dashboard",
+        "Built as part of a team"
+      ],
+      "metric": { "value": "90%", "label": "detection accuracy" },
+      "link": "TODO: demo or repository link"
+    },
+    "items": [
+      {
+        "name": "ISO 27001 assessor handbook",
+        "kind": "Personal build",
+        "description": "TODO: one or two sentences on what it covers and who it is for",
+        "status": "TODO: draft, in use or published",
+        "link": "TODO: link"
+      },
+      {
+        "name": "GRC platform concept",
+        "kind": "Personal build",
+        "description": "TODO: one or two sentences on the problem it solves and how far it has got",
+        "status": "TODO: concept, prototype or live",
+        "link": "TODO: link"
+      }
+    ]
+  },
+  "credentials": {
+    "certifications": [
+      { "name": "TODO: certification name", "issuer": "TODO: issuer", "date": "TODO: year or expected date", "status": "in-progress" }
+    ],
+    "education": [
+      { "name": "B.Sc. in Cybersecurity", "issuer": "Princess Sumaya University for Technology (PSUT), Amman", "date": "2021 to 2025", "status": "complete" }
+    ],
+    "skills": [
+      { "group": "Assessment", "items": ["Risk assessment", "gap assessment", "BIA", "DPIA", "control mapping", "evidence review", "policy review"] },
+      { "group": "Security testing", "items": ["OWASP Top 10", "Nmap", "Nessus", "Wireshark", "Kali Linux", "web, mobile and API testing", "adversarial machine learning"] },
+      { "group": "Infrastructure", "items": ["TCP/IP networking", "Linux", "Windows and Active Directory", "firewalls", "AWS", "Python"] },
+      { "group": "Reporting", "items": ["GRC platforms", "Excel", "PowerPoint", "Power BI"] }
+    ]
+  },
+  "contact": {
+    "heading": "Hiring for GRC or AI security?",
+    "intro": "Email is the quickest way to reach me.",
+    "email": "basharhammad531@outlook.com",
+    "linkedin": "https://www.linkedin.com/in/bashar-hammad",
+    "linkedinLabel": "linkedin.com/in/bashar-hammad",
+    "cv": "/Bashar-Hammad-CV.pdf"
+  }
+}

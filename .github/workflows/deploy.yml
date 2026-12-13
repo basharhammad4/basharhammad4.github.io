@@ -1,0 +1,54 @@
+name: Build and deploy
+
+on:
+  push:
+    branches: ['**']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: pages-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: npm run build
+      - uses: actions/upload-pages-artifact@v5
+        with:
+          path: dist
+
+      # Reports scores as annotations. A low score never blocks a deploy.
+      - name: Lighthouse
+        continue-on-error: true
+        run: |
+          npx --yes serve@14 dist -l 4173 >/dev/null 2>&1 &
+          timeout 60 bash -c 'until curl -sf http://localhost:4173 >/dev/null; do sleep 1; done'
+          for preset in mobile desktop; do
+            flag=""; [ "$preset" = desktop ] && flag="--preset=desktop"
+            npx --yes lighthouse@13 http://localhost:4173 $flag --quiet --chrome-flags="--headless=new --no-sandbox" --output=json --output-path="$preset.json"
+            jq -r --arg p "$preset" '"::notice title=Lighthouse \($p)::" + ([.categories[] | "\(.title) \(.score * 100 | round)"] | join(", ")) + ", LCP " + .audits["largest-contentful-paint"].displayValue + ", CLS " + .audits["cumulative-layout-shift"].displayValue' "$preset.json"
+          done
+
+  deploy:
+    if: github.ref == 'refs/heads/main'
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v5

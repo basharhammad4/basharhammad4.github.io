@@ -1,0 +1,5 @@
+---
+interface Props { id: string; text: string; class?: string }
+const { id, text, class: className } = Astro.props;
+---
+<h2 id={id} class:list={['h2', className]} data-scramble><span class="sr-only">{text}</span><span aria-hidden="true" data-scramble-text>{text}</span></h2>

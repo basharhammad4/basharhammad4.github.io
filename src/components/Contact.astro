@@ -1,0 +1,32 @@
+---
+import Heading from './Heading.astro';
+import { profile } from '../lib/content';
+const { contact, person } = profile;
+---
+<footer id="contact" class="border-t border-line bg-surface">
+  <section class="shell pb-10 pt-[clamp(5rem,11vw,9rem)]" aria-labelledby="contact-title">
+    <Heading id="contact-title" text={contact.heading} />
+    <p class="lede mt-5" data-reveal>{contact.intro} {person.availability}</p>
+    <a class="email" href={`mailto:${contact.email}`} data-reveal>{contact.email}</a>
+    <div class="flex flex-wrap gap-3" data-reveal>
+      <a class="btn btn-solid" href={contact.cv} download>Download CV (PDF)</a>
+      <a class="btn" href={contact.linkedin} rel="me noopener">LinkedIn</a>
+    </div>
+    <p class="mt-[clamp(4rem,9vw,7rem)] flex flex-wrap items-center justify-between gap-3 border-t border-line pt-6 text-[0.875rem] text-muted">
+      <span>{person.name}, {person.location}</span>
+      <a class="inline-flex min-h-11 items-center hover:text-fg" href="#main">Back to top</a>
+    </p>
+  </section>
+</footer>
+
+<style>
+  .email {
+    display: block; margin-block: clamp(1.75rem, 4vw, 3.5rem); padding-block: 0.75rem; width: fit-content; max-width: 100%;
+    font-size: clamp(1.25rem, 0.4rem + 4.1vw, 4rem);
+    letter-spacing: -0.045em; line-height: 1.15; font-weight: 500;
+    overflow-wrap: anywhere;
+    text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 0.18em;
+    text-decoration-color: var(--line-strong);
+  }
+  .email:hover { text-decoration-color: var(--fg); }
+</style>

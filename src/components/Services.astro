@@ -1,0 +1,119 @@
+---
+import Heading from './Heading.astro';
+import { profile, isTodo, visible } from '../lib/content';
+const { services } = profile;
+const scale = [1, 2, 3, 4, 5];
+const rows = [...scale].reverse();
+const band = (score: number) => (score >= 15 ? 'high' : score >= services.appetite ? 'medium' : 'low');
+const above = scale.flatMap((l) => scale.map((i) => l * i)).filter((s) => s >= services.appetite).length;
+---
+<section id="services" class="pt-[clamp(5rem,11vw,9rem)]" aria-labelledby="services-title">
+  <div class="shell grid gap-6 lg:grid-cols-[minmax(0,5fr)_minmax(0,6fr)] lg:gap-16">
+    <Heading id="services-title" text={services.heading} />
+    <p class="lede lg:pt-2" data-reveal>{services.intro}</p>
+  </div>
+
+  <div class="track" data-heat-track>
+    <div class="stage">
+      <div class="shell stage-grid">
+        <ol class="services">
+          {services.items.map((s) => (
+            <li class="service" data-service>
+              <h3 class="service-name">{s.name}</h3>
+              <div class="service-body">
+                <div class="overflow-hidden">
+                  <p class="pt-3 leading-relaxed text-muted">{s.description}</p>
+                  {visible(s.proof) && <p class:list={['pt-3 text-[0.9375rem]', isTodo(s.proof) && 'todo']}>{s.proof}</p>}
+                </div>
+              </div>
+            </li>
+          ))}
+        </ol>
+
+        <figure class="panel matrix-panel">
+          <figcaption class="matrix-head">
+            <span>Cells above appetite</span>
+            <span class="font-mono text-fg"><span data-above={above}>0</span> of {above}</span>
+          </figcaption>
+          <div class="matrix-wrap" role="img" aria-label={`Five by five risk matrix of likelihood against impact. ${above} cells score ${services.appetite} or more and start above the risk appetite. All of them end up treated.`}>
+            <span class="axis axis-y" aria-hidden="true">Likelihood</span>
+            <div class="matrix" aria-hidden="true">
+              {rows.map((l) => (
+                <>
+                  <span class="tick">{l}</span>
+                  {scale.map((i) => (
+                    <span class="cell" data-band={band(l * i)} data-score={l * i} data-cell>
+                      {l * i}
+                      {l * i >= services.appetite && <svg class="check" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2.5 6.5 5 9l4.5-5.5" /></svg>}
+                    </span>
+                  ))}
+                </>
+              ))}
+              <span />
+              {scale.map((i) => <span class="tick">{i}</span>)}
+            </div>
+            <span class="axis axis-x" aria-hidden="true">Impact</span>
+          </div>
+        </figure>
+      </div>
+    </div>
+  </div>
+</section>
+
+<style>
+  .track { padding-block: 3rem clamp(5rem, 11vw, 9rem); }
+  .stage-grid { display: grid; gap: 2.5rem; align-items: center; }
+  .service { padding-block: 1.25rem; border-top: 1px solid var(--line); }
+  .service:last-child { border-bottom: 1px solid var(--line); }
+  .service-name { font-size: clamp(1.375rem, 1.1rem + 1vw, 1.875rem); letter-spacing: -0.03em; font-weight: 500; line-height: 1.15; }
+  .service-body { display: grid; grid-template-rows: 1fr; max-width: 32rem; }
+
+  .matrix-panel { padding: clamp(1rem, 2.4vw, 1.75rem); order: -1; }
+  .matrix-head { display: flex; justify-content: space-between; gap: 1rem; color: var(--muted); font-size: 0.9375rem; margin-bottom: 1.25rem; }
+  .matrix-wrap { position: relative; padding-left: 1.5rem; }
+  .matrix { display: grid; grid-template-columns: 1.25rem repeat(5, 1fr); gap: clamp(3px, 0.5vw, 6px); align-items: center; }
+  .tick, .axis { font-size: 0.8125rem; color: var(--muted); text-align: center; }
+  .tick { font-family: var(--font-mono); padding-top: 2px; }
+  .axis { display: block; }
+  .axis-x { padding-left: 1.25rem; margin-top: 0.375rem; }
+  .axis-y { position: absolute; left: 0.5rem; top: calc(50% - 1.5rem); transform: translate(-50%, -50%) rotate(-90deg); white-space: nowrap; }
+  .cell {
+    position: relative; display: grid; place-items: center;
+    height: clamp(2.5rem, 9svh, 6rem);
+    border-radius: 6px; font-family: var(--font-mono); font-size: 0.9375rem;
+    background: #047857; color: #fff;
+    transition: background-color 0.5s var(--ease-out);
+  }
+  .cell[data-band='low'] { background: #064e3b; color: #d1fae5; }
+  .check { position: absolute; right: 5px; top: 5px; width: 11px; height: 11px; transition: opacity 0.4s var(--ease-out); }
+  :global(.motion) .cell[data-band='high']:not(.is-treated) { background: #b91c1c; }
+  :global(.motion) .cell[data-band='medium']:not(.is-treated) { background: #b45309; }
+  :global(.motion) .cell:not(.is-treated) .check { opacity: 0; }
+
+  @media (min-width: 1024px) {
+    .stage-grid { grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); gap: 4rem; }
+    .matrix-panel { order: 0; }
+  }
+
+  /* Pinned version: needs motion and enough height to fit the stage. */
+  @media (min-height: 600px) {
+    :global(.motion) .track { height: 340svh; padding-block: 0; }
+    :global(.motion) .stage { position: sticky; top: 4rem; height: calc(100svh - 4rem); display: grid; align-items: center; }
+    :global(.motion) .service-name { color: var(--muted); transition: color 0.4s var(--ease-out); }
+    :global(.motion) .service-body { grid-template-rows: 0fr; opacity: 0; transition: grid-template-rows 0.5s var(--ease-out), opacity 0.4s var(--ease-out); }
+    :global(.motion) .service.is-active .service-name { color: var(--fg); }
+    :global(.motion) .service.is-active .service-body { grid-template-rows: 1fr; opacity: 1; }
+  }
+  /* Phones and tablets: one service at a time under the matrix, so the stage always fits. */
+  @media (min-height: 600px) and (max-width: 1023px) {
+    :global(.motion) .stage-grid { gap: 1.5rem; }
+    :global(.motion) .services { display: grid; }
+    :global(.motion) .service { grid-area: 1 / 1; padding: 0; border: 0; opacity: 0; transition: opacity 0.4s var(--ease-out); }
+    :global(.motion) .service.is-active { opacity: 1; }
+    :global(.motion) .service-name { color: var(--fg); }
+    :global(.motion) .service-body { grid-template-rows: 1fr; opacity: 1; transition: none; }
+    :global(.motion) .cell { height: clamp(2rem, 6svh, 4.5rem); }
+    :global(.motion) .matrix-head { margin-bottom: 0.75rem; }
+  }
+  @media (max-width: 639px) { .check { right: 3px; top: 3px; width: 8px; height: 8px; } }
+</style>

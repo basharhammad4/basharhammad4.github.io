@@ -1,0 +1,147 @@
+---
+import { profile } from '../lib/content';
+const { hero, person, contact } = profile;
+const { terminal } = hero;
+---
+<section class="hero" aria-labelledby="hero-title">
+  <div class="shell hero-grid">
+    <div>
+      <h1 id="hero-title" class="hero-title">{hero.headline}</h1>
+      <p class="lede mt-7">{hero.intro}</p>
+      <div class="mt-9 flex flex-wrap gap-3">
+        <a class="btn btn-solid" href="#cases">See case studies</a>
+        <a class="btn" href={`mailto:${contact.email}`}>Email me</a>
+      </div>
+    </div>
+
+    <div class="panel frame" data-hero-frame>
+      <div class="frame-bar">
+        <span class="frame-titles font-mono">
+          <span class="bar-terminal" aria-hidden="true">{terminal.windowTitle}</span>
+          <span class="bar-card">{hero.dashboardTitle}</span>
+        </span>
+        <button type="button" class="skip" data-hero-skip aria-label="Skip animation">Skip</button>
+      </div>
+
+      <div class="frame-body">
+        <div class="terminal font-mono" aria-hidden="true">
+          {terminal.lines.map((line) => (
+            <div class="t-block" data-line>
+              <div><span class="text-ok">$</span> <span data-command>{line.command}</span><span class="cursor" /></div>
+              {line.output.length > 0 && (
+                <div class="t-out" data-output>
+                  {line.output.map((token) => <span data-token={line.morph ?? undefined}>{token}</span>)}
+                </div>
+              )}
+            </div>
+          ))}
+        </div>
+
+        <div class="card">
+          <div>
+            <p class="card-name"><span data-target="name">{person.name}</span></p>
+            <p class="mt-1.5 text-muted" data-fade>{person.title}</p>
+          </div>
+          <dl class="metrics">
+            {hero.metrics.map((m) => (
+              <div class="metric">
+                <dt class="order-2">
+                  <span class="block text-[0.9375rem] leading-snug" data-fade>{m.label}</span>
+                  <span class="mt-1 block text-[0.8125rem] leading-snug text-muted" data-fade>{m.note}</span>
+                </dt>
+                <dd class="metric-value"><span class="inline-block origin-top-left" data-target="metric" data-count={m.value}>{m.value}</span></dd>
+              </div>
+            ))}
+          </dl>
+          <div>
+            <p class="mb-3 text-[0.8125rem] text-muted" data-fade>Framework coverage</p>
+            <ul class="flex flex-wrap gap-2">
+              {hero.coverage.map((c) => (
+                <li class="tag origin-top-left" data-target="chip">
+                  <span class:list={['mark', c.level]} aria-hidden="true" />{c.label}
+                  <span class="sr-only">({c.level === 'assessed' ? 'assessed against' : 'working knowledge'})</span>
+                </li>
+              ))}
+            </ul>
+            <p class="mt-4 flex flex-wrap gap-x-5 gap-y-1 text-[0.8125rem] text-muted" data-fade aria-hidden="true">
+              <span class="inline-flex items-center gap-2"><span class="mark assessed" />Assessed against</span>
+              <span class="inline-flex items-center gap-2"><span class="mark working" />Working knowledge</span>
+            </p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<style>
+  .hero { padding-block: clamp(3rem, 7vw, 5rem); }
+  .hero-grid { display: grid; gap: clamp(3rem, 5vw, 4.5rem); align-items: center; }
+  .hero-title {
+    font-size: clamp(2.75rem, 1.5rem + 5vw, 5.25rem);
+    line-height: 0.98;
+    letter-spacing: -0.05em;
+    font-weight: 550;
+  }
+  @media (min-width: 1024px) {
+    .hero { min-height: calc(100svh - 4rem); display: grid; align-items: center; }
+    .hero-grid { grid-template-columns: minmax(0, 1fr) minmax(0, 1.08fr); }
+  }
+
+  .frame { overflow: clip; }
+  .frame-bar {
+    display: flex; align-items: center; justify-content: space-between;
+    height: 48px; padding-left: 1.25rem; padding-right: 0.375rem;
+    border-bottom: 1px solid var(--line);
+    font-size: 0.8125rem; color: var(--muted);
+  }
+  .frame-titles { display: grid; white-space: nowrap; }
+  .frame-titles > span { grid-area: 1 / 1; transition: opacity 0.4s var(--ease-out); }
+  .frame-body { display: grid; }
+  .terminal, .card { grid-area: 1 / 1; min-width: 0; }
+  .card { padding: clamp(1.25rem, 3vw, 1.75rem); display: flex; flex-direction: column; gap: 1.75rem; }
+  .card-name { font-size: clamp(1.875rem, 1.5rem + 1.4vw, 2.5rem); line-height: 1.05; letter-spacing: -0.035em; font-weight: 550; }
+  .card-name span { display: inline-block; transform-origin: 0 0; }
+
+  .metrics { display: grid; border-block: 1px solid var(--line); }
+  .metric { display: grid; grid-template-columns: 4rem 1fr; gap: 1rem; align-items: start; padding-block: 1rem; }
+  .metric + .metric { border-top: 1px solid var(--line); }
+  .metric-value { order: 1; font-size: 2.5rem; line-height: 1; letter-spacing: -0.04em; font-weight: 550; font-variant-numeric: tabular-nums; }
+  @media (min-width: 640px) {
+    .metrics { grid-template-columns: repeat(3, 1fr); }
+    .metric { grid-template-columns: 1fr; grid-template-rows: auto 1fr; gap: 0.625rem; padding: 1.25rem 1rem; }
+    .metric:first-child { padding-left: 0; }
+    .metric:last-child { padding-right: 0; }
+    .metric + .metric { border-top: 0; border-left: 1px solid var(--line); }
+    .metric-value { font-size: 3rem; }
+  }
+
+  .mark { width: 8px; height: 8px; border-radius: 50%; flex: none; }
+  .mark.assessed { background: var(--ok); }
+  .mark.working { border: 1.5px solid var(--muted); }
+
+  .terminal { padding: 1.25rem; font-size: 0.875rem; line-height: 1.7; display: none; }
+  .t-block + .t-block { margin-top: 0.75rem; }
+  .t-out { color: var(--muted); display: flex; flex-wrap: wrap; gap: 0 1.5rem; }
+  .cursor { display: none; width: 0.55em; height: 1.1em; margin-left: 2px; vertical-align: -0.18em; background: var(--fg); animation: blink 1.1s steps(1) infinite; }
+  @keyframes blink { 50% { opacity: 0; } }
+  .skip, .bar-terminal { display: none; }
+  .skip { min-height: 44px; padding-inline: 0.875rem; border-radius: 8px; color: var(--fg); }
+  .skip:hover { background: var(--raised); }
+
+  .t-block { visibility: hidden; }
+  .t-block.is-on { visibility: visible; }
+  .t-block.is-typing .cursor { display: inline-block; }
+  .t-out { visibility: hidden; }
+  .t-out.is-on { visibility: visible; }
+
+  /* Terminal phase. Only exists when motion is allowed. */
+  :global(.motion) .terminal { display: block; }
+  :global(.motion) .skip { display: inline-flex; align-items: center; }
+  :global(.motion) .bar-terminal { display: block; }
+  :global(.motion) .frame:not(.is-card) .bar-card { opacity: 0; }
+  :global(.motion) .frame.is-card .bar-terminal { opacity: 0; }
+  :global(.motion) .frame:not(.is-card) .card { visibility: hidden; }
+  :global(.motion) .frame.is-done .terminal { visibility: hidden; }
+  :global(.motion) .frame.is-done .terminal * { visibility: hidden; }
+</style>

@@ -1,0 +1,79 @@
+---
+import Heading from './Heading.astro';
+import { profile } from '../lib/content';
+const { about } = profile;
+// Each step sits higher than the last: y offsets in the 1200-wide drawing below.
+const steps = [216, 150, 84, 18];
+---
+<section id="about" class="section" aria-labelledby="about-title">
+  <div class="shell">
+    <div class="grid gap-8 lg:grid-cols-[minmax(0,5fr)_minmax(0,6fr)] lg:gap-16">
+      <Heading id="about-title" text={about.heading} />
+      <div class="space-y-5 text-[1.0625rem] leading-[1.65] text-muted">
+        {about.paragraphs.map((p, i) => <p data-reveal class:list={[i === 0 && 'text-fg']}>{p}</p>)}
+      </div>
+    </div>
+
+    <div class="timeline" data-timeline>
+      <svg class="line-wide" viewBox="0 0 1200 240" fill="none" aria-hidden="true">
+        <defs>
+          <mask id="next-mask" maskUnits="userSpaceOnUse" x="880" y="0" width="330" height="110">
+            <path class="draw draw-next" d="M888 84 Q900 84 900 72 V30 Q900 18 912 18 H1200" stroke="#fff" stroke-width="8" pathLength="1" />
+          </mask>
+        </defs>
+        <path class="draw draw-main" d="M0 216 H288 Q300 216 300 204 V162 Q300 150 312 150 H588 Q600 150 600 138 V96 Q600 84 612 84 H888" stroke="var(--fg)" stroke-width="2" pathLength="1" />
+        <path d="M888 84 Q900 84 900 72 V30 Q900 18 912 18 H1200" stroke="var(--muted)" stroke-width="2" stroke-dasharray="3 7" stroke-linecap="round" mask="url(#next-mask)" />
+      </svg>
+      <svg class="line-tall" aria-hidden="true">
+        <line class="draw draw-main" x1="6" y1="10" x2="6" y2="100%" stroke="var(--line-strong)" stroke-width="2" pathLength="1" />
+      </svg>
+      <ol class="steps">
+        {about.timeline.map((item, i) => (
+          <li class:list={['step', item.status]} style={`--y:${(steps[i] / 300) * 100}%`}>
+            <span class="dot" aria-hidden="true" />
+            <p class="font-mono text-[0.8125rem] text-muted">{item.period}</p>
+            <h3 class="mt-2 text-xl font-medium tracking-[-0.02em]">{item.title}</h3>
+            <p class="mt-1 text-[0.9375rem] leading-snug text-muted">{item.place}</p>
+          </li>
+        ))}
+      </ol>
+    </div>
+  </div>
+</section>
+
+<style>
+  .timeline { position: relative; margin-top: clamp(3.5rem, 8vw, 6rem); }
+  .line-wide { display: none; }
+  .line-tall { position: absolute; left: 0; top: 0; width: 12px; height: calc(100% - 5.5rem); overflow: visible; }
+  .steps { display: grid; gap: 2.25rem; }
+  .step { position: relative; padding-left: 2rem; }
+  .dot {
+    position: absolute; left: 0; top: 4px; width: 12px; height: 12px; border-radius: 50%;
+    background: var(--bg); border: 2px solid var(--fg);
+  }
+  .step.current .dot { background: var(--ok); border-color: var(--ok); }
+  .step.next .dot { border-color: var(--muted); border-style: dashed; }
+
+  @media (min-width: 1024px) {
+    .line-tall { display: none; }
+    .line-wide { display: block; position: absolute; inset: 0 0 auto; width: 100%; height: auto; overflow: visible; }
+    .steps { grid-template-columns: repeat(4, 1fr); gap: 0; align-items: start; }
+    .step { margin-top: var(--y); padding: 1.5rem 1.5rem 0 1.5rem; }
+    .step:first-child { padding-left: 0; }
+    .dot { left: 1.5rem; top: -6px; }
+    .step:first-child .dot { left: 0; }
+  }
+
+  .draw { stroke-dasharray: 1; stroke-dashoffset: 0; }
+  :global(.motion) .draw { stroke-dashoffset: 1; }
+  :global(.motion) .step { opacity: 0; transform: translateY(10px); }
+  :global(.motion) .timeline.is-drawn .step {
+    opacity: 1; transform: none;
+    transition: opacity 0.5s var(--ease-out), transform 0.5s var(--ease-out);
+  }
+  :global(.motion) .timeline.is-drawn .draw-main { stroke-dashoffset: 0; transition: stroke-dashoffset 0.7s ease-out; }
+  :global(.motion) .timeline.is-drawn .draw-next { stroke-dashoffset: 0; transition: stroke-dashoffset 0.4s ease-out 0.7s; }
+  :global(.motion) .timeline.is-drawn .step:nth-child(2) { transition-delay: 0.2s; }
+  :global(.motion) .timeline.is-drawn .step:nth-child(3) { transition-delay: 0.45s; }
+  :global(.motion) .timeline.is-drawn .step:nth-child(4) { transition-delay: 0.8s; }
+</style>

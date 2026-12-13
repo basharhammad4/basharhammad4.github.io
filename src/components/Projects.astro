@@ -1,0 +1,52 @@
+---
+import Heading from './Heading.astro';
+import { profile, isTodo, visible } from '../lib/content';
+const { projects } = profile;
+const f = projects.featured;
+---
+<section id="projects" class="section" aria-labelledby="projects-title">
+  <div class="shell">
+    <Heading id="projects-title" text={projects.heading} />
+
+    <article class="feature" data-reveal>
+      <div>
+        <h3 class="feature-name">{f.name}</h3>
+        <p class="mt-3 text-[0.9375rem] text-muted">{f.kind}</p>
+        <p class="mt-6 max-w-[34rem] text-[1.0625rem] leading-relaxed">{f.description}</p>
+        <ul class="mt-6 max-w-[34rem] border-t border-line text-[0.9375rem]">
+          {f.points.map((p) => <li class="border-b border-line py-3 text-muted">{p}</li>)}
+        </ul>
+        {visible(f.link) && (isTodo(f.link) ? <p class="todo mt-5">{f.link}</p> : <a class="btn mt-6" href={f.link}>View project</a>)}
+      </div>
+      <p class="score">
+        <span class="score-value">{f.metric.value}</span>
+        <span class="text-muted">{f.metric.label}</span>
+      </p>
+    </article>
+
+    <ul class="grid gap-4 md:grid-cols-2">
+      {projects.items.map((p) => (
+        <li class="panel p-6 lg:p-7" data-reveal>
+          <h3 class="text-xl font-medium tracking-[-0.025em]">{p.name}</h3>
+          <p class="mt-2 text-[0.9375rem] text-muted">{p.kind}{!isTodo(p.status) && `, ${p.status}`}</p>
+          {isTodo(p.description)
+            ? <p class="mt-4 text-[0.9375rem]">{import.meta.env.DEV ? <span class="todo">{p.description}</span> : 'Write-up to follow.'}</p>
+            : <p class="mt-4 leading-relaxed">{p.description}</p>}
+          {import.meta.env.DEV && isTodo(p.status) && <p class="todo mt-2">{p.status}</p>}
+          {visible(p.link) && (isTodo(p.link) ? <p class="todo mt-2">{p.link}</p> : <a class="btn mt-5" href={p.link}>Open</a>)}
+        </li>
+      ))}
+    </ul>
+  </div>
+</section>
+
+<style>
+  .feature { display: grid; gap: 2.5rem; margin-block: clamp(2.5rem, 5vw, 4rem); }
+  .feature-name { font-size: clamp(1.75rem, 1.3rem + 1.8vw, 2.75rem); font-weight: 500; line-height: 1; letter-spacing: -0.04em; }
+  .score { display: grid; align-content: end; gap: 1rem; }
+  .score-value { font-size: clamp(6rem, 3rem + 13vw, 15rem); line-height: 0.8; letter-spacing: -0.07em; font-weight: 550; margin-left: -0.04em; }
+  @media (min-width: 1024px) {
+    .feature { grid-template-columns: minmax(0, 6fr) minmax(0, 5fr); gap: 4rem; }
+    .score { justify-self: end; }
+  }
+</style>

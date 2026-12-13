@@ -1,0 +1,98 @@
+---
+import Heading from './Heading.astro';
+import { profile, isTodo, visible } from '../lib/content';
+const { frameworks, caseStudies } = profile;
+const count = (id: string) => caseStudies.items.filter((c) => (c.frameworks as string[]).includes(id)).length;
+const plural = (n: number) => `${n} case ${n === 1 ? 'study' : 'studies'}`;
+const at = (p: number[], m: number[]) => `--x:${p[0]}%;--y:${p[1]}%;--mx:${m[0]}%;--my:${m[1]}%`;
+const layouts = ['wide', 'tall'] as const;
+---
+<section id="frameworks" class="section" aria-labelledby="frameworks-title">
+  <div class="shell">
+    <div class="grid gap-6 lg:grid-cols-[minmax(0,5fr)_minmax(0,6fr)] lg:gap-16">
+      <Heading id="frameworks-title" text={frameworks.heading} />
+      <p class="lede lg:pt-2" data-reveal>{frameworks.intro}</p>
+    </div>
+
+    <div class="panel sky" data-constellation>
+      <div class="field">
+        {layouts.map((kind) => (
+          <svg class:list={['links', kind]} aria-hidden="true">
+            {frameworks.nodes.flatMap((n) => frameworks.themes.map((t, i) => {
+              const a = kind === 'wide' ? n.pos : n.mobilePos;
+              const b = kind === 'wide' ? t.pos : t.mobilePos;
+              return <line class="link" data-link={n.id} style={`--d:${i * 40}ms`} x1={`${a[0]}%`} y1={`${a[1]}%`} x2={`${b[0]}%`} y2={`${b[1]}%`} pathLength="1" />;
+            }))}
+          </svg>
+        ))}
+
+        {frameworks.themes.map((t) => (
+          <div class="theme" style={at(t.pos, t.mobilePos)}>
+            <span>{t.label}</span>
+            {Object.entries(t.refs).filter(([, ref]) => visible(ref)).map(([id, ref]) => (
+              <span class:list={['ref font-mono', isTodo(ref) && 'todo']} data-ref={id} hidden>{ref}</span>
+            ))}
+          </div>
+        ))}
+
+        {frameworks.nodes.map((n) => (
+          <button type="button" class="node" style={at(n.pos, n.mobilePos)} data-framework={n.id} aria-pressed="false">{n.label}</button>
+        ))}
+      </div>
+
+      <div class="detail" aria-live="polite">
+        <p data-detail="all" class="text-muted">References are an indicative crosswalk, one per theme.</p>
+        {frameworks.nodes.map((n) => (
+          <div data-detail={n.id} hidden>
+            <div class="flex flex-wrap items-center justify-between gap-x-8 gap-y-4">
+              <p class="max-w-[42rem] text-muted"><strong class="font-medium text-fg">{n.label}.</strong> {n.summary}</p>
+              <a class="btn" href="#cases">Show {plural(count(n.id))}</a>
+            </div>
+          </div>
+        ))}
+      </div>
+    </div>
+  </div>
+</section>
+
+<style>
+  .sky { margin-top: clamp(2.5rem, 5vw, 4rem); overflow: clip; }
+  .field { position: relative; height: 34rem; margin: 1.25rem 0.75rem; }
+  .links { position: absolute; inset: 0; width: 100%; height: 100%; }
+  .links.wide { display: none; }
+  .link { stroke: var(--link-line); stroke-width: 1; stroke-dasharray: 1; stroke-dashoffset: 0; transition: stroke 0.4s var(--ease-out), opacity 0.4s var(--ease-out); }
+  .link.is-on { stroke: var(--ok); stroke-width: 1.5; }
+  .sky.has-active .link:not(.is-on) { opacity: 0.35; }
+
+  .node, .theme { position: absolute; left: var(--mx); top: var(--my); transform: translate(-50%, -50%); }
+  .node {
+    min-height: 48px; padding-inline: 1rem; white-space: nowrap;
+    background: var(--fg); color: var(--bg); border: 1px solid var(--fg); border-radius: 8px;
+    font-weight: 500; font-size: 0.9375rem;
+    transition: background-color 0.25s, color 0.25s;
+  }
+  .node:hover { background: var(--raised); color: var(--fg); }
+  .node[aria-pressed='true'] { background: var(--surface); color: var(--ok); border-color: var(--ok); }
+  .theme {
+    display: grid; justify-items: center; text-align: center;
+    width: max-content; background: var(--surface); padding: 0.25rem 0.5rem;
+    font-size: 0.875rem; line-height: 1.3; color: var(--fg);
+  }
+  .ref { color: var(--ok); font-size: 0.8125rem; white-space: nowrap; }
+  .detail { border-top: 1px solid var(--line); padding: 1.125rem 1.25rem; min-height: 5.25rem; display: grid; align-items: center; font-size: 0.9375rem; line-height: 1.55; }
+  @media (max-width: 767px) {
+    .detail { min-height: 11rem; align-items: start; }
+    .node { font-size: 0.875rem; padding-inline: 0.875rem; }
+  }
+
+  @media (min-width: 768px) {
+    .links.wide { display: block; }
+    .links.tall { display: none; }
+    .field { margin: 1.5rem; height: 32rem; }
+    .node, .theme { left: var(--x); top: var(--y); }
+    .theme { font-size: 0.9375rem; white-space: nowrap; }
+  }
+
+  :global(.motion) .sky:not(.is-drawn) .link { stroke-dashoffset: 1; }
+  :global(.motion) .sky.is-drawn:not(.has-active) .link { transition: stroke-dashoffset 0.6s var(--ease-out) var(--d, 0ms), stroke 0.4s var(--ease-out), opacity 0.4s var(--ease-out); }
+</style>
